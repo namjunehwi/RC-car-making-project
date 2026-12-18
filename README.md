@@ -79,7 +79,7 @@ flowchart LR
     CTRL --> ACT_BODY
     SNS -->|"거리 측정 (80ms)"| CTRL
 ```
-
+<br>
 ### 2. 아두이노 주행 제어 및 안전 로직 흐름
 
 ```mermaid

@@ -178,5 +178,5 @@ python pc/VehicleDashboard_cam.py
 
 ## 크레딧
 
-- **제작**: 3조 (짱구 유치원 버스 RC카 팀)
-- **원본 휠 입력 모니터 베이스**: `Copyright © 2026 Jinseong Lee, WCL, INU` (코드 내 표기 유지)
+- **제작**: 3조 (짱구 유치원 버스 RC카 팀-남준휘,박민재,조예준,이나현,손강호,김예림,김하윤,박원)
+- **원본 휠 입력 모니터 베이스**: `Copyright © 2026 Jinseong Lee, WCL, INU`

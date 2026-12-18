@@ -125,7 +125,7 @@ PC의 레이싱 휠(HID) 입력을 **HC-06 (B28090W) 블루투스(9600 bps)**로
 ```
 
 - Payload: Little-endian `uint16_t` 5개
-- `buttons`: bit 0\~12(일반 버튼 1~\13), bit 13~14(`P=1, D=2, R=3, 무효=0`)
+- `buttons`: bit 0\~12(일반 버튼 1~13), bit 13~\14(`P=1, D=2, R=3, 무효=0`)
 - Arduino는 수신한 14바이트 프레임을 그대로 에코 회신
 
 ### Arduino → PC 상태 프레임 (11 Bytes, 주기 `60 ms`)

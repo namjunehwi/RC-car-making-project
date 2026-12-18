@@ -113,7 +113,7 @@ PC의 레이싱 휠(HID) 입력을 **HC-06 (B28090W) 블루투스(9600 bps)**로
 - `AUTO_UP_RATIO = 0.90`, `AUTO_UP_ACCEL = 55000`, `AUTO_DOWN_RATIO = 0.70`, `AUTO_SHIFT_MIN_MS = 700`
 - `SLOW_DIST_CM = 60`, `STOP_DIST_CM = 20` (후방 초음파 감속·정지 구간)
 - `LINK_TIMEOUT_MS = 500` (통신 끊김 안전 정지)
-
+_위 모든 값들은 임의로 조정 가능 (LINK_TIMEOUT_MS은 안정적인 통신 보장을 위해 변경하지 않는 것을 추천)
 ---
 
 ## 시리얼 통신 프로토콜 (`9600 bps`)

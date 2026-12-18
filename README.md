@@ -92,7 +92,7 @@ flowchart TD
     L --> D["D모드 전환"]
     L --> R["R모드 전환"]
 
-    SAFE --> OUT["서보·ESC·LED 출력 / 11B 상태 전송(60ms)"]
+    SAFE --> OUT["서보·ESC·LED 출력"]
     WAIT --> OUT
     P --> OUT
     D --> OUT

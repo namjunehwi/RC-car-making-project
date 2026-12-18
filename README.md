@@ -30,6 +30,86 @@ PC의 레이싱 휠(HID) 입력을 **HC-06 (B28090W) 블루투스(9600 bps)**로
 
 ---
 
+## 시스템 흐름도
+
+### 1. 전체 시스템 구성 및 양방향 통신 흐름
+
+```mermaid
+flowchart LR
+    subgraph INPUT["입력 장치 (Windows)"]
+        WHEEL["레이싱 휠 (HID)<br/>조향 · 엑셀 · 브레이크<br/>버튼 · POV"]
+        DIAL["다이얼 (Raw Input)<br/>P / D / R 위치 선택"]
+        CAM["후방 카메라<br/>USB 웹캠 / IP 카메라"]
+    end
+
+    subgraph PC["PC 프로그램 (VehicleDashboard_cam.py)"]
+        SER["시리얼 송수신<br/>HC-06 송신 COM (9600 bps)"]
+        UI["tkinter 계기판<br/>VEHICLE / CONTROL<br/>(F2: 원본 설정 전환)"]
+        SND["실시간 사운드<br/>엔진음 (numpy · sounddevice)<br/>경적 · 후방 경고 · 깜빡이 (PlaySoundW)"]
+        CAMTH["OpenCV 영상 스레드<br/>주차 보조선 · 거리 오버레이"]
+    end
+
+    subgraph BT["무선 통신"]
+        HC06["HC-06 / B28090W<br/>슬레이브 · 9600 bps<br/>1kΩ + 2kΩ 전압 분배"]
+    end
+
+    subgraph ARD["Arduino Uno (VehicleDashboard_Arduino_final.ino)"]
+        CTRL["제어 · 안전 인터록<br/>500ms 타임아웃 · 중립 대기<br/>변속 · 크리핑 · RPM 계산"]
+        ACT_DRIVE["구동 / 조향<br/>ESC (D11) · 조향 서보 (D9)"]
+        ACT_BODY["기구 / 등화<br/>문 서보 (D6) · 가림막 서보 (D12)<br/>전면 LED (D2, D3) · 후미등 (D4, D5)"]
+        SNS["후방 초음파 센서<br/>HC-SR04 (D7, D10)"]
+    end
+
+    WHEEL --> SER
+    DIAL --> SER
+    WHEEL --> UI
+    CAM --> CAMTH
+    CAMTH --> UI
+
+    SER -->|"14B 제어 패킷 (20ms)<br/>AA 55 ... 55 AA"| HC06
+    HC06 -->|"D0 (RX)"| CTRL
+    CTRL -->|"14B 에코 + 11B 상태 (60ms)<br/>BB 66 ... 66 BB"| HC06
+    HC06 -->|"D1 (TX)"| SER
+
+    SER --> UI
+    SER --> SND
+    SER --> CAMTH
+
+    CTRL --> ACT_DRIVE
+    CTRL --> ACT_BODY
+    SNS -->|"거리 측정 (80ms)"| CTRL
+```
+
+### 2. 아두이노 주행 제어 및 안전 인터록 흐름
+
+```mermaid
+flowchart TD
+    START["loop() 시리얼 패킷 수신"] --> LINK{"500ms 내 패킷 유효<br/>및 다이얼 정상?"}
+    LINK -->|"아니오"| SAFE["안전 정지<br/>armed=false · P 모드 · 속도 90<br/>등화 소등 · 가림막 닫힘"]
+    LINK -->|"예"| ARM{"시동 상태<br/>(armed)?"}
+
+    ARM -->|"아니오"| CHECK_ARM{"다이얼 P(1) 및<br/>엑셀 해제 (<=1535)?"}
+    CHECK_ARM -->|"예"| SET_ARM["시동 허용 (armed=true)"]
+    CHECK_ARM -->|"아니오"| SAFE
+    SET_ARM --> MODE_CHK
+
+    ARM -->|"예"| MODE_CHK{"요청 모드 !=<br/>현재 모드?"}
+    MODE_CHK -->|"예"| NEUTRAL["P(중립 · 속도 90) 전환<br/>500ms 대기 · 엑셀 해제 시 진입"]
+    MODE_CHK -->|"아니오"| MODE{"현재 주행 모드"}
+    NEUTRAL --> MODE
+
+    MODE -->|"P (주차)"| P_ACT["속도 90 고정 · 가림막 닫힘<br/>엑셀 입력 -> 가상 RPM만 상승"]
+    MODE -->|"D (주행)"| D_ACT["수동/자동 3단 변속 · 크리핑 (84)<br/>수동 상향 60% 조건 · 300ms 동력 단절<br/>하향 즉시 변속 · 브레이크 시 정지"]
+    MODE -->|"R (후진)"| R_ACT["가림막 자동 열림 (45°) · 전면 LED 소등<br/>초음파 60cm 이내 비례 감속<br/>20cm 이하 즉시 정지"]
+
+    P_ACT --> OUT["서보 · ESC · LED 출력<br/>가상 RPM 계산 · 11B 상태 전송 (60ms)"]
+    D_ACT --> OUT
+    R_ACT --> OUT
+    SAFE --> OUT
+```
+
+---
+
 ## 시연 영상 타임라인
 
 > 시연 영상 링크 : https://youtu.be/viloBwk7YLk?si=iSDaIrbpffcd1OC7

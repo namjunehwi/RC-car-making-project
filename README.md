@@ -85,7 +85,7 @@ flowchart LR
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 16, 'rankSpacing': 22, 'padding': 5}, 'themeVariables': {'fontSize': '12px'}}}%%
 flowchart TD
-    S["loop() 수신"] --> L{"유효(500ms)? & 시동 조건?"}
+    S["loop() 수신"] --> L{"시동 조건?"}
     L -- "통신 끊김/다이얼 0" --> SAFE["안전 정지"]
     L -- "미시동 (P+엑셀 해제 대기)" --> WAIT["대기"]
     L -- "정상 (모드 변경 시 P 500ms 대기)" --> P["P모드 정지"]

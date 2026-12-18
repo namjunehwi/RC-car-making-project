@@ -106,6 +106,7 @@ flowchart TD
     D_ACT --> OUT
     R_ACT --> OUT
     SAFE --> OUT
+    OUT --> START
 ```
 
 ---

@@ -149,7 +149,7 @@ PC의 레이싱 휠(HID) 입력을 **HC-06 (B28090W) 블루투스(9600 bps)**로
 2. 업로드 완료 후 D0, D1 배선을 다시 연결합니다.
 <br>(HC-06 모듈은 rx-tx통신을 기본으로 하고, 아두이노는 기본적으로 2개 이상의 rx-tx통신을 지원하지 않기 때문에 HC-06이 연결된 상태로는 아두이노에 스케치를 업로드를 하지 못한다.)
 
-### 2. PC 프로그램 실행 (Windows 전용)
+### 2. PC 프로그램 실행 (Windows 전용, MAC 미지원)
 > Windows API(`winmm`, Raw Input API, `PlaySoundW`)를 사용하므로 Windows 환경에서 실행해야 합니다.
 
 ```bash
@@ -157,7 +157,7 @@ pip install -r requirements.txt
 python pc/VehicleDashboard_cam.py
 ```
 
-- 선택 사항: 실행 파일과 같은 폴더에 `turn_signal.wav`(비압축 16-bit PCM WAV, mono/stereo, 8~48kHz, 0.2~30초, 16MiB 이하)를 넣으면 기본 방향지시등 합성음 대신 재생됩니다.
+- 선택 사항: 실행 파일과 같은 폴더에 `turn_signal.wav`(비압축 16-bit PCM WAV, mono/stereo, 8\~48kHz, 0.2~30초, 16MiB 이하)를 넣으면 기본 방향지시등 합성음 대신 재생됩니다.
 - 엔진음 패키지(`numpy`, `sounddevice`)나 카메라 패키지(`opencv-python`)가 없어도 해당 기능만 비활성화되고 주행 제어는 정상 동작합니다.
 
 ### 3. 연결 절차

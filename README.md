@@ -83,30 +83,21 @@ flowchart LR
 ### 2. 아두이노 주행 제어 및 안전 로직 흐름
 
 ```mermaid
+%%{init: {'flowchart': {'nodeSpacing': 16, 'rankSpacing': 22, 'padding': 5}, 'themeVariables': {'fontSize': '12px'}}}%%
 flowchart TD
-    START["loop() 시리얼 패킷 수신"] --> LINK{"500ms 내 패킷 유효<br/>및 다이얼 정상?"}
-    LINK -->|"아니오"| SAFE["안전 정지<br/>armed=false · P 모드 · 속도 90<br/>등화 소등 · 가림막 닫힘"]
-    LINK -->|"예"| ARM{"시동 상태<br/>(armed)?"}
+    S["loop() 수신"] --> L{"유효(500ms) & 시동 조건?"}
+    L -- "통신 끊김/다이얼 0" --> SAFE["안전 정지 (P·90·소등)"]
+    L -- "미시동 (P+엑셀 해제 대기)" --> WAIT["대기 (P·90·브레이크등)"]
+    L -- "정상 (모드 변경 시 P 500ms 대기)" --> P["P: 정지(90) · RPM 상승"]
+    L --> D["D: 3단·크리핑(84)<br/>상향 60%·300ms 컷"]
+    L --> R["R: 가림막 45° · 전면소등<br/>60cm 감속 · 20cm 정지"]
 
-    ARM -->|"아니오"| CHECK_ARM{"다이얼 P(1) 및<br/>엑셀 해제 (<=1535)?"}
-    CHECK_ARM -->|"예"| SET_ARM["시동 허용 (armed=true)"]
-    CHECK_ARM -->|"아니오"| SAFE
-    SET_ARM --> MODE_CHK
-
-    ARM -->|"예"| MODE_CHK{"요청 모드 !=<br/>현재 모드?"}
-    MODE_CHK -->|"예"| NEUTRAL["P(중립 · 속도 90) 전환<br/>500ms 대기 · 엑셀 해제 시 진입"]
-    MODE_CHK -->|"아니오"| MODE{"현재 주행 모드"}
-    NEUTRAL --> MODE
-
-    MODE -->|"P (주차)"| P_ACT["속도 90 고정 · 가림막 닫힘<br/>엑셀 입력 -> 가상 RPM만 상승"]
-    MODE -->|"D (주행)"| D_ACT["수동/자동 3단 변속 · 크리핑 (84)<br/>수동 상향 60% 조건 · 300ms 동력 단절<br/>하향 즉시 변속 · 브레이크 시 정지"]
-    MODE -->|"R (후진)"| R_ACT["가림막 자동 열림 (45°) · 전면 LED 소등<br/>초음파 60cm 이내 비례 감속<br/>20cm 이하 즉시 정지"]
-
-    P_ACT --> OUT["서보 · ESC · LED 출력<br/>가상 RPM 계산 · 11B 상태 전송 (60ms)"]
-    D_ACT --> OUT
-    R_ACT --> OUT
-    SAFE --> OUT
-    OUT --> START
+    SAFE --> OUT["서보·ESC·LED 출력 / 11B 상태 전송(60ms)"]
+    WAIT --> OUT
+    P --> OUT
+    D --> OUT
+    R --> OUT
+    OUT --> S
 ```
 
 ---

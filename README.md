@@ -32,7 +32,7 @@ PC의 레이싱 휠(HID) 입력을 **HC-06 (B28090W) 블루투스(9600 bps)**로
 
 ## 시연 영상 타임라인
 
-> 시연 영상 링크 또는 파일: [`docs/demo.mp4`](./docs/demo.mp4) *(유튜브 링크 사용 시 이 줄을 교체하세요)*
+> 시연 영상 링크 : https://youtu.be/viloBwk7YLk?si=iSDaIrbpffcd1OC7
 
 | 구간 | 내용 |
 | --- | --- |
